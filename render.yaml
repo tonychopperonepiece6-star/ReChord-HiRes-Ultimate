@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: rechord-hires-ultimate
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
