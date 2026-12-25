@@ -122,7 +122,7 @@ async def search(q: str = Query(..., min_length=1, max_length=180), limit: int =
                     duration = int(float(runtime))
                 except (TypeError, ValueError):
                     duration = None
-                return {"id": f"iaflac:{identifier}:{quote(filename, safe='')}", "title": str(doc.get("title") or identifier), "artist": str(creator), "album": "Internet Archive", "duration": duration, "artworkURL": f"https://archive.org/services/img/{quote(identifier, safe='')}", "format": "FLAC", "audioQuality": "LOSSLESS"}
+                return {"id": f"iaflac:{identifier}:{quote(filename, safe='')}", "title": str(doc.get("title") or identifier), "artist": str(creator), "album": "Internet Archive", "duration": duration, "artworkURL": f"https://archive.org/services/img/{quote(identifier, safe='')}", "format": "flac", "audioQuality": "LOSSLESS"}
 
         tracks = await asyncio.gather(*(inspect(doc) for doc in docs))
         return {"tracks": [t for t in tracks if t][:limit]}
@@ -146,5 +146,5 @@ async def stream(track_id: str, quality: str = Query("LOSSLESS")):
             raise HTTPException(404, "Open-licensed FLAC source not found")
         info = await read_flac_info(client, url)
         selected = next(f for f in flac_files(meta) if f.get("name") == filename)
-        info.update({"url": url, "format": "FLAC", "audioQuality": "LOSSLESS", "codec": "FLAC", "container": "FLAC", "fileSize": int(selected.get("size") or 0) or None, "allowDownload": True, "downloadable": True, "source": "Internet Archive"})
+        info.update({"url": url, "format": "flac", "quality": ("Hi-Res" if info.get("audioQuality") == "HI_RES" else "Lossless"), "codec": "flac", "container": "flac", "manifest": "none", "encrypted": False, "fileSize": int(selected.get("size") or 0) or None, "source": "Internet Archive"})
         return info
